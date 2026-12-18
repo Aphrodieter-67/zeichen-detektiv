@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Zeichen-Detektiv">
+<meta name="theme-color" content="#fbfdff">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<title>Zeichen-Detektiv</title>
+<meta name="claude:search" content="Ein Lernspiel zur Zeichensetzung für den Deutschunterricht in der Grundschule. Kinder setzen Punkt, Fragezeichen, Ausrufezeichen, Komma, Doppelpunkt und Anführungszeichen in die Lücken eines Satzes und bekommen danach zu jedem Zeichen eine Erklärung, warum es dort stehen muss. Drei Schwierigkeitsstufen von Satzschlusszeichen über Aufzählung und wörtliche Rede bis zu Nebensätzen und Relativsätzen, mit Eule, Punkten und lustigen Sprüchen auf Karopapier.">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fbfdff,#13203a);--line:light-dark(#d6e4f5,#22345a);--ink:light-dark(#1d3a8a,#e6edff);--soft:light-dark(#5b6b8c,#a9b8d9);--card:light-dark(#fff,#1a2a4a);--yel:#ffcc2e;--red:light-dark(#d9302a,#ff7a70);--ok:light-dark(#1f8a4c,#5fd394);--org:#ff9f1c;--grn:#1f9a48;--blu:#2563d9;--pink:#ff5fa2;--sky:#2ec4e6}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:17px/1.5 Andika,"Chalkboard SE","Comic Sans MS",system-ui,sans-serif;overflow-x:clip;background:var(--bg);background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:24px 24px;min-height:100vh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+main{max-width:860px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) calc(36px + env(safe-area-inset-bottom)) calc(14px + env(safe-area-inset-left))}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+h1{font-size:clamp(30px,6.5vw,46px);line-height:1.05;margin:0}
+.score{display:flex;gap:8px;align-items:center;font-weight:700}
+.score b{background:var(--yel);color:#1d2a4a;border-radius:999px;padding:3px 14px}
+.opts{background:var(--card);border:2px solid var(--ink);border-radius:16px;padding:0 14px;margin-bottom:12px}
+.opts summary{min-height:46px;display:flex;align-items:center;cursor:pointer;font-weight:700;gap:8px;flex-wrap:wrap}
+.opts summary small{font-weight:400;color:var(--soft)}
+.seg{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:10px}
+.seg button{min-height:44px;padding:6px 14px;border:2px solid var(--c);background:var(--card);border-radius:12px}
+.seg button[aria-pressed=true]{background:var(--c);color:#fff;box-shadow:0 3px 0 color-mix(in srgb,var(--c),#000 30%)}
+.info{font-size:14px;color:var(--soft);margin:0 0 14px}
+</style>
+<header>
+<h1 aria-label="Zeichen-Detektiv"><span style="color:var(--red)">Zei</span><span style="color:var(--org)">chen</span>-<span style="color:var(--grn)">De</span><span style="color:var(--blu)">tek</span><span style="color:var(--pink)">tiv</span></h1>
+<div class="score"><span>Punkte</span><b id="pts">0</b></div>
+</header>
+<details class="opts"><summary id="sum">Schwierigkeit</summary><div class="seg" id="set"></div><p class="info" id="info"></p></details>
+
+<style>
+.track{display:flex;gap:6px;margin:0 0 12px}
+.track i{flex:1;height:14px;border-radius:7px;background:var(--line)}
+.track i:nth-child(4n+1){--t:var(--red)}.track i:nth-child(4n+2){--t:var(--org)}.track i:nth-child(4n+3){--t:var(--grn)}.track i:nth-child(4n){--t:var(--blu)}
+.track i.now{background:var(--t);opacity:.4}.track i.g{background:var(--t);box-shadow:0 0 0 3px var(--yel)}.track i.b{background:var(--t)}.track i.s{background:var(--soft)}
+.card{background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:clamp(16px,4vw,30px);box-shadow:8px 8px 0 var(--sh,var(--pink));position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;inset:0 0 auto;height:10px;background:linear-gradient(90deg,var(--red) 0 20%,var(--org) 0 40%,var(--yel) 0 60%,var(--grn) 0 80%,var(--blu) 0)}
+.how{color:var(--soft);margin:4px 0 14px;font-size:15px}
+.sent{display:flex;flex-wrap:wrap;align-items:center;row-gap:10px;font-size:clamp(24px,6vw,34px);font-weight:700;line-height:1.2;margin:6px 0 20px}
+.w{padding:0 1px}
+.s{min-width:30px;height:46px;padding:0 4px;margin:0 1px;border:2px dashed var(--soft);border-radius:10px;background:transparent;font-size:inherit;font-weight:700;color:var(--blu);display:inline-grid;place-items:center;transition:background .15s}
+.s:empty::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--soft);opacity:.5}
+.s.sel{background:var(--yel);border:2px solid #1d2a4a;color:#1d2a4a}
+.s.ok{border:2px solid var(--ok);background:light-dark(#e9f8ef,#173b2b);color:var(--ok)}
+.s.bad{border:2px solid var(--red);background:light-dark(#fdeceb,#45222a);color:var(--red);animation:shake .35s}
+.s.fix{border:2px solid var(--org);background:light-dark(#fff1dc,#3d2f17);color:light-dark(#b85c00,#ffb35c)}
+.s:disabled{cursor:default}
+@keyframes shake{25%{translate:-4px 0}75%{translate:4px 0}}
+.pal{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
+.pal button{min-width:54px;min-height:54px;border-radius:14px;border:3px solid var(--ink);background:var(--card);font-size:28px;font-weight:700;line-height:1;box-shadow:0 4px 0 var(--ink)}
+.pal button:active{translate:0 3px;box-shadow:0 1px 0 var(--ink)}
+.pal .del{font-size:20px;background:light-dark(#eef3fb,#22345a)}
+.bar{display:flex;flex-wrap:wrap;gap:10px}
+.btn{min-height:48px;padding:8px 20px;border-radius:14px;border:3px solid var(--ink);background:var(--yel);color:#1d2a4a;font-weight:700;font-size:18px}
+.btn.alt{background:var(--card);color:var(--ink)}
+</style>
+<div class="track" id="track"></div>
+<section class="card" id="card" aria-live="polite"></section>
+
+<style>
+.why{margin-top:18px;background:var(--card);border:3px solid var(--ink);border-radius:22px;padding:clamp(16px,4vw,26px);box-shadow:8px 8px 0 var(--sky)}
+.why h2{margin:0 0 4px;font-size:clamp(22px,5vw,28px)}
+.why .right{font-size:clamp(20px,5vw,26px);font-weight:700;margin:0 0 14px;color:var(--grn)}
+.why ol{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.why li{border-radius:14px;padding:12px 14px;background:light-dark(#f3f7fd,#1f3157);border-left:6px solid var(--ok)}
+.why li.x{border-left-color:var(--red)}
+.why li.f{border-left-color:var(--org)}
+.why .snip{font-weight:700;font-size:20px;margin-bottom:4px}
+.why mark{background:var(--yel);color:#1d2a4a;border-radius:6px;padding:0 5px}
+.why p{margin:2px 0 0;font-size:16px}
+.why .you{font-size:14px;color:var(--soft)}
+.joke{margin:0 0 16px;padding:12px 16px;border-radius:16px;background:var(--yel);color:#1d2a4a;font-weight:700;font-size:clamp(17px,4.4vw,21px);border:3px solid #1d2a4a;box-shadow:5px 5px 0 var(--pink);animation:pop .5s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pop{from{transform:scale(.4) rotate(-6deg);opacity:0}}
+.boom{position:fixed;width:10px;height:14px;top:-16px;border-radius:2px;pointer-events:none;animation:fall 1.4s ease-in forwards;z-index:99}
+@keyframes fall{to{transform:translateY(105vh) rotate(540deg);opacity:0}}
+.owl{display:flex;gap:12px;align-items:center;margin-top:16px}
+.owl svg{flex:none;width:60px;height:68px}
+.bub{background:light-dark(#fff7d6,#3a3418);border:2px solid var(--ink);border-radius:16px;padding:10px 14px;position:relative;font-size:16px}
+.bub::before{content:"";position:absolute;left:-10px;top:22px;border:8px solid transparent;border-right-color:var(--ink);border-left:0}
+.note{font-size:13px;color:var(--soft);margin-top:14px}
+.end{text-align:center}.end .big{font-size:clamp(44px,11vw,72px);line-height:1;color:var(--org);margin:10px 0}
+</style>
+<div id="why"></div>
+<div class="owl">
+<svg viewBox="0 0 64 72" aria-hidden="true"><ellipse cx="32" cy="42" rx="26" ry="28" fill="#8a5a2b"/><ellipse cx="32" cy="50" rx="16" ry="18" fill="#e8c89a"/><path d="M8 20 L16 4 L24 18Z M56 20 L48 4 L40 18Z" fill="#8a5a2b"/><circle cx="21" cy="30" r="11" fill="#fff"/><circle cx="43" cy="30" r="11" fill="#fff"/><circle cx="22" cy="31" r="5" fill="#1d2a4a"/><circle cx="42" cy="31" r="5" fill="#1d2a4a"/><path d="M28 38 L32 46 L36 38Z" fill="#ffb21e"/></svg>
+<div class="bub" id="owl">Hallo, Detektiv! Tippe auf eine Lücke und dann auf das passende Satzzeichen.</div>
+</div>
+<p class="note">So geht’s: Tippe auf eine Lücke zwischen zwei Wörtern und dann unten auf ein Zeichen. Manche Lücken brauchen zwei Zeichen, zum Beispiel “ und ein Komma. Mit ⌫ löschst du das letzte Zeichen. <a href="/datenschutz.html" style="color:inherit">Datenschutz</a></p>
+</main>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+
+/* ===== SÄTZE =====
+   Jeder Satz steht so da, wie er richtig geschrieben wird.
+   Hinter dem Satz stehen (wenn nötig) die Komma-Regeln, in der Reihenfolge der Kommas:
+   A Aufzählung · An Anrede · J Ja/Nein/Oh · G Gegensatz (aber, sondern) · N Nebensatz hinten
+   Nv Nebensatz vorne · R Relativsatz · Re Ende eines eingeschobenen Relativsatzes
+   W Begleitsatz hinter wörtlicher Rede · Wi Wörtliche Rede geht nach Begleitsatz weiter */
+const POOL={
+1:['Der Hund bellt laut.','Wann beginnt die Pause?','Pass auf!','Heute scheint die Sonne.','Hast du deine Hausaufgaben gemacht?','Komm sofort her!','Meine Schwester spielt Fußball.','Wo wohnst du?','Was für ein schöner Tag!','Wir fahren morgen in den Zoo.','Kannst du mir helfen?','Hör auf zu schreien!','Die Katze schläft auf dem Sofa.','Warum ist der Himmel blau?','Der Bus kommt gleich.','Wie spät ist es?','Räum dein Zimmer auf!','Im Winter schneit es oft.','Isst du gern Spaghetti?','Das ist ja toll!'],
+2:[['Ich kaufe Äpfel, Birnen und Bananen.','A'],['Lea, kommst du mit?','An'],['Ja, das stimmt.','J'],['Mama ruft: „Das Essen ist fertig!“',''],['„Ich habe Hunger“, sagt Tim.','W'],['Wir spielen Fußball, Basketball oder Tennis.','A'],['Oma backt Kuchen, Kekse, Waffeln und Brot.','A A'],['Der Lehrer fragt: „Wer weiß die Antwort?“',''],['„Kommst du heute?“, fragt Ben.','W'],['Max, hör bitte zu!','An'],['Nein, ich habe keine Zeit.','J'],['Ich bin müde, aber ich spiele weiter.','G'],['Oh, ist das schön!','J'],['Papa sagt: „Morgen fahren wir ans Meer.“',''],['Im Garten wachsen Tomaten, Gurken und Kürbisse.','A'],['Kinder, räumt bitte auf!','An'],['„Lauf schneller!“, ruft die Trainerin.','W'],['Anna mag keinen Spinat, aber sie liebt Pizza.','G'],['Sie fragt: „Wo ist mein Schlüssel?“',''],['Mein Ranzen ist rot, blau und gelb.','A']],
+3:[['Ich bleibe zu Hause, weil ich krank bin.','N'],['Wenn es regnet, nehmen wir den Schirm mit.','Nv'],['Ich weiß, dass du das kannst.','N'],['Das ist der Hund, der immer bellt.','R'],['Als ich nach Hause kam, war niemand da.','Nv'],['Obwohl es kalt ist, gehen wir schwimmen.','Nv'],['Das Buch, das ich lese, ist spannend.','R Re'],['„Morgen“, sagt Oma, „backen wir Plätzchen.“','W Wi'],['Ich frage mich, ob er morgen kommt.','N'],['Wir warten, bis der Bus kommt.','N'],['Der Junge, der neben mir sitzt, heißt Paul.','R Re'],['Tom sagt, dass er keine Lust hat.','N'],['Nachdem wir gegessen hatten, spielten wir Karten.','Nv'],['Ich lerne viel, damit ich die Arbeit schaffe.','N'],['Weil die Sonne scheint, gehen wir in den Park.','Nv'],['Hier ist die Tasche, die du gesucht hast.','R'],['Lisa fragt: „Kommst du mit, wenn ich ins Kino gehe?“','N'],['Ich gehe nicht schwimmen, sondern lese ein Buch.','G'],['Mein Bruder, der Fußball spielt, trainiert jeden Tag.','R Re'],['Als es dunkel wurde, gingen wir nach Hause, weil wir müde waren.','Nv N']]};
+const LVL={1:['Leicht','Satzende: Punkt, Fragezeichen oder Ausrufezeichen.'],2:['Mittel','Komma bei Aufzählung, Anrede und „aber“ – und die wörtliche Rede mit Doppelpunkt und Anführungszeichen.'],3:['Schwer','Komma bei Nebensätzen (weil, dass, wenn …) und Relativsätzen (der, die, das …) – auch gemischt mit wörtlicher Rede.'],4:['Gemischt','Sätze aus allen drei Stufen durcheinander.']};
+const PAL={1:['.','?','!'],2:['.',',','?','!',':','„','“'],3:['.',',','?','!',':','„','“']};
+const FRAGE=['wer','wie','was','wann','wo','warum','wieso','weshalb','wohin','woher','welche','welcher','welches','wem','wen','wessen'];
+
+let S={lvl:1};try{Object.assign(S,JSON.parse(localStorage.getItem('zd-set')||'{}'))}catch(e){}
+let pts=0;try{pts=+localStorage.getItem('zd-pts')||0}catch(e){}
+let round=[],idx=0,task=null,tries=0,selI=-1,done=false;
+
+function parse(entry,lvl){
+ const [text,codes]=typeof entry==='string'?[entry,'']:entry;
+ const toks=text.split(' '),words=[],lead=[],trail=[];
+ for(const t of toks){const m=t.match(/^([„]*)(.*?)([.,!?:“]*)$/);lead.push(m[1]);words.push(m[2]);trail.push(m[3])}
+ const slots=[];for(let i=0;i<=words.length;i++)slots.push((i>0?trail[i-1]:'')+(i<words.length?lead[i]:''));
+ const cq=codes.split(' ').filter(Boolean);let k=0;
+ const comma=slots.map(s=>s.includes(',')?cq[k++]:null);
+ return{text,words,slots,comma,lvl};
+}
+const JOKES=['Detektiv-Alarm: Kein Zeichen ist vor dir sicher!','Sherlock Holmes würde vor Neid seine Lupe verlieren.','Das Komma hat sich gerade vor dir verbeugt.','Punktlandung! Im wahrsten Sinne des Wortes.','Die Satzzeichen machen eine Party für dich.','Huuuh-huuuh! Die Eulenschule ist stolz auf dich.','Superhirn-Alarm!','Du setzt Zeichen schneller, als ein Specht klopft!','Das Fragezeichen fragt sich, wie du das so schnell geschafft hast.','Das Ausrufezeichen ruft: „Bravo!“','Selbst die Anführungszeichen klatschen in die Hände.','Volltreffer! Mitten ins Satz-Tor!','Bling! Dein Gehirn hat gerade geglitzert.','Der Doppelpunkt ist so beeindruckt, er sieht doppelt.','Mein Federhalter ist vor Freude umgefallen.','Schlauer als ein Fuchs mit Brille!','Kuckuck! Der Fehlerteufel hat sich versteckt.','Dieser Satz ist jetzt so schön, er möchte ins Museum.'];
+let lastJ=-1;const joke=()=>{let k;do{k=R(0,JOKES.length-1)}while(k===lastJ);lastJ=k;return JOKES[k]};
+
+function drawSet(){
+ $('#set').innerHTML=[1,2,3,4].map((v,i)=>`<button data-v="${v}" aria-pressed="${S.lvl===v}" style="--c:${['#1f9a48','#ff7a00','#e0302f','#2563d9'][i]}">${LVL[v][0]}</button>`).join('');
+ $('#sum').innerHTML=`Schwierigkeit <small>${LVL[S.lvl][0]}</small>`;$('#info').textContent=LVL[S.lvl][1];
+}
+$('#set').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.lvl=+b.dataset.v;try{localStorage.setItem('zd-set',JSON.stringify(S))}catch(e){}drawSet();newRound()});
+
+function newRound(){
+ let list;
+ if(S.lvl===4)list=shuffle([1,2,3].flatMap(l=>shuffle([...POOL[l]]).slice(0,3).map(e=>parse(e,l)))).slice(0,8);
+ else list=shuffle([...POOL[S.lvl]]).slice(0,8).map(e=>parse(e,S.lvl));
+ round=list.map(t=>({...t,st:''}));idx=0;show();
+}
+const esc=s=>s.replace(/&/g,'&amp;').replace(/</g,'&lt;');
+function drawTrack(){$('#track').innerHTML=round.map((r,i)=>`<i class="${r.st} ${i===idx&&!r.st?'now':''}"></i>`).join('')}
+function show(){
+ task=round[idx];tries=0;selI=-1;done=false;task.user=task.slots.map(()=>'');
+ const lv=task.lvl,first=lv>1;
+ let h='';task.words.forEach((w,i)=>{if(i>0||first)h+=slotBtn(i);h+=`<span class="w">${esc(w)}</span>`});h+=slotBtn(task.words.length);
+ $('#card').style.setProperty('--sh',['var(--pink)','var(--sky)','var(--org)','var(--grn)'][idx%4]);
+ $('#card').innerHTML=`<p class="how">Satz ${idx+1} von ${round.length} · ${LVL[lv][0]}</p>
+ <div class="sent" id="sent">${h}</div>
+ <div class="pal" id="pal">${PAL[lv].map(c=>`<button data-c="${c}" aria-label="Zeichen ${c}">${c}</button>`).join('')}<button class="del" data-c="del" aria-label="Löschen">⌫</button></div>
+ <div class="bar"><button class="btn" id="chk">Prüfen</button><button class="btn alt" id="tip">Tipp</button><button class="btn alt" id="sol" hidden>Lösung &amp; Erklärung</button></div>`;
+ $('#why').innerHTML='';drawTrack();
+ owl(lv===1?'Wie endet dieser Satz? Tippe auf die Lücke am Ende.':lv===2?'Komma, Doppelpunkt oder Anführungszeichen? Lies den Satz genau!':'Achte auf Nebensätze und Relativsätze!');
+}
+function slotBtn(i){return`<button class="s" data-i="${i}" aria-label="Lücke ${i+1}"></button>`}
+function paintSlot(i){const b=$(`.s[data-i="${i}"]`);if(b)b.textContent=task.user[i]}
+function owl(t){$('#owl').textContent=t}
+
+$('#card').addEventListener('click',e=>{
+ const s=e.target.closest('.s');
+ if(s&&!done){document.querySelectorAll('.s.sel').forEach(x=>x.classList.remove('sel'));selI=+s.dataset.i;s.classList.add('sel');s.classList.remove('bad','ok');return}
+ const p=e.target.closest('.pal button');
+ if(p&&!done){
+  if(selI<0){owl('Tippe zuerst auf eine Lücke im Satz.');return}
+  const c=p.dataset.c;let u=task.user[selI];
+  if(c==='del')u=u.slice(0,-1);else if(task.lvl===1)u=c;else if(u.length<3)u+=c;
+  task.user[selI]=u;paintSlot(selI);return;
+ }
+ const id=e.target.id;
+ if(id==='chk')check();else if(id==='tip')tip();else if(id==='sol')reveal(false);
+ else if(id==='nx'){if(idx<round.length-1){idx++;show();scrollTo({top:0,behavior:'smooth'})}else end()}
+ else if(id==='again')newRound();
+});
+function needed(){return task.slots.map((s,i)=>s?i:-1).filter(i=>i>=0)}
+function tip(){
+ const n=needed().length,lv=task.lvl;
+ const hints={1:'Erzählt der Satz etwas, fragt er oder ruft er?',2:'Gibt es eine Aufzählung, eine Anrede oder jemanden, der etwas sagt?',3:'Suche Wörter wie weil, dass, wenn, als, ob oder der, die, das nach einem Nomen.'};
+ owl(`In diesem Satz brauchen ${n} Lücke${n>1?'n':''} ein Zeichen. ${hints[lv]}`);
+}
+function check(){
+ if(task.user.every(u=>!u)){owl('Du hast noch kein Zeichen gesetzt.');return}
+ tries++;let bad=0;
+ task.slots.forEach((s,i)=>{const b=$(`.s[data-i="${i}"]`);if(!b)return;b.classList.remove('sel','ok','bad');
+  if(task.user[i]!==s){if(task.user[i]||s)bad++;if(task.user[i])b.classList.add('bad')}else if(s)b.classList.add('ok')});
+ const miss=task.slots.filter((s,i)=>s&&!task.user[i]).length;
+ if(!bad){reveal(true);return}
+ if(tries>=2){reveal(false);return}
+ owl(`Noch nicht ganz: ${bad} Lücke${bad>1?'n stimmen':' stimmt'} noch nicht.${miss?' Es fehlt auch noch etwas.':''} Rote Lücken nochmal prüfen – oder lass dir die Lösung erklären.`);
+ $('#sol').hidden=false;
+}
+function reveal(ok){
+ done=true;selI=-1;
+ task.slots.forEach((s,i)=>{const b=$(`.s[data-i="${i}"]`);if(!b)return;b.disabled=true;b.classList.remove('sel','bad','ok','fix');
+  b.textContent=s;if(task.user[i]===s){if(s)b.classList.add('ok')}else b.classList.add(s?'fix':'bad');if(!s&&task.user[i]){b.textContent=task.user[i];b.style.textDecoration='line-through'}});
+ $('#pal').remove();
+ if(ok){const g=tries===1?10:5;pts+=g;task.st=tries===1?'g':'b';save();boom()}else task.st='s';
+ $('#card .bar').innerHTML=`<button class="btn" id="nx">${idx<round.length-1?'Nächster Satz':'Ergebnis ansehen'}</button>`;
+ drawTrack();
+ const items=task.slots.map((s,i)=>({s,i,u:task.user[i]})).filter(x=>x.s||x.u);
+ $('#why').innerHTML=`<section class="why">${ok?`<p class="joke">${esc(joke())}</p>`:''}
+ <h2>${ok?(tries===1?'Alles richtig! +10 Punkte':'Richtig! +5 Punkte'):'So ist es richtig:'}</h2>
+ <p class="right">${esc(task.text)}</p>
+ <h2 style="font-size:20px;margin-bottom:10px">Warum stehen die Zeichen da?</h2>
+ <ol>${items.map(x=>{const cls=x.u===x.s?'':x.s?'f':'x';
+  return`<li class="${cls}"><div class="snip">${snip(x.i,x.s||x.u,!x.s)}</div>${x.s?reasons(x.i).map(r=>`<p>${r}</p>`).join(''):'<p>Hier gehört kein Satzzeichen hin.</p>'}${x.u!==x.s?`<p class="you">${x.u?`Du hattest „${esc(x.u)}“ gesetzt.`:'Hier hattest du nichts gesetzt.'}</p>`:''}</li>`}).join('')}</ol></section>`;
+ owl(ok?'Toll! Lies dir trotzdem kurz durch, warum die Zeichen da stehen.':'Kein Problem! Lies dir die Erklärung durch – beim nächsten Satz klappt’s.');
+ $('#nx').focus({preventScroll:true});
+}
+function snip(i,mark,strike){
+ const w=task.words,l=i>0?w[i-1]:'',r=i<w.length?w[i]:'';
+ return`${i>1?'… ':''}${esc(l)}<mark${strike?' style="text-decoration:line-through"':''}>${esc(mark)}</mark>${r?' '+esc(r):''}${i<w.length-1?' …':''}`;
+}
+function quoteStart(i){for(let k=i;k>=0;k--)if(task.slots[k].includes('„'))return k;return 0}
+function reasons(i){
+ const s=task.slots[i],w=task.words,p=w[i-1]||'',n=w[i]||'',out=[];
+ const inQuote=s.includes('“')&&/[.?!]/.test(s)&&s.indexOf('“')>s.search(/[.?!]/);
+ for(const c of s){
+  if(c==='.')out.push(inQuote?'Der <b>Punkt</b> beendet den Satz in der wörtlichen Rede. Er gehört zur wörtlichen Rede und steht deshalb <b>vor</b> dem schließenden Anführungszeichen.':'Hier endet ein <b>Aussagesatz</b> – der Satz erzählt etwas oder stellt etwas fest. Deshalb steht ein <b>Punkt</b>.');
+  else if(c==='?'){const q=quoteStart(i),f=w[q]||w[0];
+   out.push('Der Satz ist eine <b>Frage</b>, deshalb steht ein <b>Fragezeichen</b>. '+(FRAGE.includes(f.toLowerCase())?`Die Frage beginnt mit dem Fragewort „${esc(f)}“.`:`Das Verb „${esc(f)}“ steht ganz vorne – eine Ja-/Nein-Frage.`)+(inQuote?' Es gehört zur wörtlichen Rede und steht vor dem schließenden Anführungszeichen.':''));}
+  else if(c==='!')out.push('Das ist ein <b>Befehl, eine Aufforderung oder ein Ausruf</b>. Deshalb steht ein <b>Ausrufezeichen</b>.'+(inQuote?' Es gehört zur wörtlichen Rede und steht vor dem schließenden Anführungszeichen.':''));
+  else if(c===':')out.push(`Der <b>Begleitsatz</b> „${esc(w.slice(0,i).join(' '))}“ steht <b>vor</b> der wörtlichen Rede. Er kündigt an, dass jemand spricht – deshalb kommt ein <b>Doppelpunkt</b>.`);
+  else if(c==='„')out.push('Hier beginnt die <b>wörtliche Rede</b> – das, was jemand genau sagt. Sie beginnt mit dem Anführungszeichen <b>unten</b> („).');
+  else if(c==='“')out.push('Hier endet die <b>wörtliche Rede</b>. Sie endet mit dem Anführungszeichen <b>oben</b> (“).');
+  else if(c===','){const code=task.comma[i],P=esc(p),N=esc(n);
+   out.push({
+    A:'<b>Aufzählung:</b> Gleichartige Wörter werden durch <b>Kommas</b> getrennt. Vor „und“ und „oder“ steht kein Komma.',
+    An:`„${P}“ wird direkt <b>angesprochen</b>. Eine Anrede trennt man mit <b>Komma</b> vom Rest des Satzes.`,
+    J:`„${P}“ ist ein <b>Ausruf oder eine Antwort</b> am Satzanfang. Wörter wie „Ja“, „Nein“ oder „Oh“ trennt man mit <b>Komma</b> ab.`,
+    G:`„${N}“ leitet einen <b>Gegensatz</b> ein. Vor „aber“ und „sondern“ steht immer ein <b>Komma</b>.`,
+    N:`„${N}“ leitet einen <b>Nebensatz</b> ein – im Nebensatz steht das Verb am Ende. Vor dem Nebensatz steht ein <b>Komma</b>.`,
+    Nv:`Der Satz beginnt mit einem <b>Nebensatz</b>, der hier endet – erkennbar am Verb „${P}“ am Ende. Ein <b>Komma</b> trennt ihn vom Hauptsatz.`,
+    R:`Hier beginnt ein <b>Relativsatz</b>: „${N}“ bezieht sich auf „${P}“ und erklärt es genauer. Vor dem Relativsatz steht ein <b>Komma</b>.`,
+    Re:'Hier endet der <b>eingeschobene Relativsatz</b>. Er wird auch am Ende mit <b>Komma</b> abgetrennt, dann geht der Hauptsatz weiter.',
+    W:'Der <b>Begleitsatz</b> steht <b>hinter</b> der wörtlichen Rede. Deshalb kommt nach dem schließenden Anführungszeichen ein <b>Komma</b>. Ein Punkt der wörtlichen Rede fällt dabei weg, Frage- und Ausrufezeichen bleiben.',
+    Wi:'Der Begleitsatz ist <b>eingeschoben</b>. Nach ihm steht ein <b>Komma</b>, dann geht die wörtliche Rede mit „ weiter.'}[code]||'Hier steht ein <b>Komma</b>.');}
+ }
+ return out;
+}
+function save(){$('#pts').textContent=pts;try{localStorage.setItem('zd-pts',pts)}catch(e){}}
+function boom(){
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+ const cols=['#e0302f','#ff9f1c','#ffcc2e','#1f9a48','#2563d9','#ff5fa2','#2ec4e6'];
+ for(let k=0;k<30;k++){const d=document.createElement('i');d.className='boom';d.style.left=R(2,96)+'%';d.style.background=cols[k%7];d.style.animationDelay=(Math.random()*.4)+'s';document.body.appendChild(d);setTimeout(()=>d.remove(),2000)}
+}
+function end(){
+ const g=round.filter(r=>r.st==='g').length,st=g>=7?3:g>=5?2:g>=2?1:0;
+ $('#card').innerHTML=`<div class="end"><p class="how">Runde geschafft!</p><p class="big">${'★'.repeat(st)}${'☆'.repeat(3-st)}</p><p style="font-size:24px;font-weight:700;margin:0">${g} von ${round.length} Sätzen auf Anhieb richtig</p><div class="bar" style="justify-content:center;margin-top:18px"><button class="btn" id="again">Neue Runde</button></div></div>`;
+ $('#why').innerHTML='';drawTrack();if(st)boom();
+ owl(st===3?'Wahnsinn! Du bist ein echter Meister-Detektiv!':st===2?'Toll gemacht! Noch eine Runde?':'Gut geübt! Mit jeder Runde wirst du sicherer.');
+}
+save();drawSet();newRound();
+if('serviceWorker' in navigator&&location.protocol==='https:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
